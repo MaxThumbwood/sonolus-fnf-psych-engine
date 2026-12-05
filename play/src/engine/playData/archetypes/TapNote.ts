@@ -54,6 +54,7 @@ export class TapNote extends Archetype {
 
         for (const touch of touches) {
             if (!touch.started) continue
+            if (Math.abs(touch.startTime - this.targetTime) > psychWindows.shit) continue
             if (isTouchUsed(touch)) continue
             if (!isTouchInPlayerLane(touch.position.x, this.import.lane)) continue
 

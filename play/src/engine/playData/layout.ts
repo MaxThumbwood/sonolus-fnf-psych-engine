@@ -44,7 +44,8 @@ export const noteY = (scaledTimeDelta: number) => {
     return receptorY() + dir * progress * scrollSpan
 }
 
-export const bopScale = () => (options.cameraBop ? stageState.bopScale : 1)
+// Camera beat zoom belongs to the stage, not the touch lanes or note positions.
+export const bopScale = () => 1
 
 export const noteRadius = () => laneWidth() * 0.44 * options.noteSize * bopScale()
 
@@ -157,8 +158,8 @@ export const drawFnfArrow = (
 ) => {
     const vl = visualLane(lane)
     drawArrowAt(
-        headSpriteId(lane),
-        arrowSpriteId(lane),
+        headSpriteId(vl),
+        arrowSpriteId(vl),
         x,
         y,
         radius,
@@ -189,5 +190,6 @@ export const drawSustain = (
     z: number,
     alpha: number,
 ) => {
-    drawSustainAt(connSpriteId(lane), tailSpriteId(lane), x, yHead, yTail, z, alpha)
+    const vl = visualLane(lane)
+    drawSustainAt(connSpriteId(vl), tailSpriteId(vl), x, yHead, yTail, z, alpha)
 }

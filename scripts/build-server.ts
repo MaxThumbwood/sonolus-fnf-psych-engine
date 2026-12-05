@@ -5,6 +5,7 @@ import {
     mkdirSync,
     readdirSync,
     readFileSync,
+    renameSync,
     rmSync,
     writeFileSync,
 } from 'node:fs'
@@ -15,6 +16,7 @@ const root = resolve(import.meta.dirname, '..')
 const distDir = join(root, 'dist')
 const packDir = join(root, 'pack')
 const docsDir = join(root, 'docs')
+const stagingDocsDir = join(root, '.docs-build')
 
 const SERVER_ADDRESS = (
     process.env.SONOLUS_SERVER_ADDRESS ?? 'https://maxthumbwood.github.io/sonolus-fnf-psych-engine'
@@ -63,8 +65,16 @@ const demoLevelDataSrl = addRepoFile(readFileSync(join(distDir, 'LevelData')))
 
 // Custom FNF Classic Skin (original FNF arrows, grey receptors, glowing confirm, sustains, hurt notes)
 const fnfSkinThumbSrl = addRepoFile(readFileSync(join(root, 'assets', 'skin', 'fnf-classic-thumb.png')))
-const fnfSkinDataSrl = addRepoFile(readFileSync(join(root, 'assets', 'skin', 'fnf-classic-data.gz')))
-const fnfSkinTexSrl = addRepoFile(readFileSync(join(root, 'assets', 'skin', 'fnf-classic-texture.png')))
+// Optional locally supplied stage skin. The engine stays usable with the base skin.
+// Only publish generated server/collection assets when you have distribution rights.
+const stageSkinDir = process.env.FNF_STAGE_SKIN_DIR
+const fnfSkinDataPath = stageSkinDir ? join(stageSkinDir, 'fnf-stage-data.gz') : join(root, 'assets', 'skin', 'fnf-classic-data.gz')
+const fnfSkinTexturePath = stageSkinDir ? join(stageSkinDir, 'fnf-stage-texture.png') : join(root, 'assets', 'skin', 'fnf-classic-texture.png')
+if (!existsSync(fnfSkinDataPath) || !existsSync(fnfSkinTexturePath)) {
+    throw new Error('Stage skin data or texture missing; run scripts/build-stage-skin.py first.')
+}
+const fnfSkinDataSrl = addRepoFile(readFileSync(fnfSkinDataPath))
+const fnfSkinTexSrl = addRepoFile(readFileSync(fnfSkinTexturePath))
 
 const fnfSkinItem = {
     name: 'fnf-classic',
@@ -116,7 +126,7 @@ const engineItem = {
     author: { en: 'MaxThumbwood' },
     tags: [{ title: { en: '4K' } }, { title: { en: 'FNF' } }, { title: { en: 'Psych' } }],
     description: {
-        en: 'Custom Friday Night Funkin\' / Psych Engine for Sonolus.\n\nFeatures:\n- Original FNF arrows, confirm glow, sustains, and Psych SFX\n- 4-Lane Full Screen touch control (or On Strumline in Options)\n- Upscroll & Downscroll, Middlescroll, Opponent Strumline, Ghost Tapping\n- Hurt Notes (Mines), BPM & Scroll Speed changes, Camera Beat Bop, Psych Health Bar\n- Play, Watch, Preview, and Tutorial modes',
+        en: 'Custom Friday Night Funkin\' / Psych Engine for Sonolus.\n\nFeatures:\n- Original FNF arrows, confirm glow, sustains, and Psych SFX\n- 4-Lane Full Screen touch control (or On Strumline in Options)\n- FNF-style transparent lanes; optional downloadable character-stage skin\n- Upscroll & Downscroll, Middlescroll, Opponent Strumline, Ghost Tapping\n- Hurt Notes (Mines), BPM & Scroll Speed changes, Camera Beat Bop, Psych Health Bar\n- Play, Watch, Preview, and Tutorial modes',
     },
     skin: fnfSkinItem.name,
     background: defaultBg.name,
@@ -219,10 +229,10 @@ const db = {
 writeFileSync(join(packDir, 'db.json'), JSON.stringify(db, null, 2), 'utf8')
 
 // 2. Generate official static Sonolus server into docs/ using @sonolus/generate-static
-rmSync(docsDir, { recursive: true, force: true })
+rmSync(stagingDocsDir, { recursive: true, force: true })
 execFileSync(
     'npx',
-    ['sonolus-generate-static', '-i', packDir, '-o', docsDir, '-a', SERVER_SOURCE],
+    ['sonolus-generate-static', '-i', packDir, '-o', stagingDocsDir, '-a', SERVER_SOURCE],
     { cwd: root, stdio: 'inherit' },
 )
 
@@ -246,10 +256,13 @@ const rewriteUrls = (dir: string) => {
         }
     }
 }
-rewriteUrls(join(docsDir, 'sonolus'))
+if (!existsSync(join(stagingDocsDir, 'sonolus', 'package'))) {
+    throw new Error('Static generation failed; existing docs were left unchanged.')
+}
+rewriteUrls(join(stagingDocsDir, 'sonolus'))
 
 // 3. Add .nojekyll so GitHub Pages serves extensionless Sonolus endpoints cleanly
-writeFileSync(join(docsDir, '.nojekyll'), '', 'utf8')
+writeFileSync(join(stagingDocsDir, '.nojekyll'), '', 'utf8')
 
 // 4. Write landing page docs/index.html
 const stripped = SERVER_ADDRESS.replace(/^https?:\/\//, '')
@@ -325,5 +338,8 @@ const html = `<!doctype html>
 </html>
 `
 
-writeFileSync(join(docsDir, 'index.html'), html, 'utf8')
+writeFileSync(join(stagingDocsDir, 'index.html'), html, 'utf8')
+// Replace the deployed directory only after generation and validation succeed.
+rmSync(docsDir, { recursive: true, force: true })
+renameSync(stagingDocsDir, docsDir)
 console.log(`Static Sonolus server generated in ${docsDir} for ${SERVER_ADDRESS}`)

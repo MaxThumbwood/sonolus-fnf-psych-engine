@@ -3,3 +3,10 @@ node_modules
 .dev
 dist
 pack
+
+# Local and potentially restricted generated artwork
+.docs-build
+
+# Python test caches
+__pycache__/
+*.py[cod]

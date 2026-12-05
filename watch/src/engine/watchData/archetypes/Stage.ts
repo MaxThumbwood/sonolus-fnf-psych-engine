@@ -2,6 +2,7 @@ import { options } from '../../configuration/options.js'
 import { bopScale, laneWidth, receptorY, rotatedQuad } from '../layout.js'
 import { watchState } from '../sharedState.js'
 import { arrowSpriteId, skin } from '../skin.js'
+import { drawCharacterStage } from '../scene.js'
 
 export class Stage extends Archetype {
     w = this.entityMemory(Number)
@@ -46,6 +47,8 @@ export class Stage extends Archetype {
         const scale = bopScale()
         const alpha = options.stageAlpha
 
+        if (options.showScene) drawCharacterStage(watchState.bopScale, watchState.lastBeat)
+
         if (options.showOpponent && !options.middlescroll) {
             this.drawGroup(this.oppCenter, false, scale, alpha * 0.85)
         }
@@ -61,24 +64,27 @@ export class Stage extends Archetype {
         const borderW = 0.025 * scale
 
         // Backdrop, borders, and judgment line
-        skin.sprites.lane.draw(new Rect({ l: minX, r: maxX, b: -scale, t: scale }), [0], alpha * 0.35)
-        skin.sprites.stageLeftBorder.draw(
-            new Rect({ l: minX - borderW, r: minX, b: -scale, t: scale }),
-            [0, 8],
-            alpha,
-        )
-        skin.sprites.stageRightBorder.draw(
-            new Rect({ l: maxX, r: maxX + borderW, b: -scale, t: scale }),
-            [0, 8],
-            alpha,
-        )
-        skin.sprites.judgmentLine.draw(
-            new Rect({ l: minX, r: maxX, b: cy - 0.012 * scale, t: cy + 0.012 * scale }),
-            [0, 9],
-            alpha * 0.55,
-        )
+        if (options.laneBackground) {
+            skin.sprites.lane.draw(new Rect({ l: minX, r: maxX, b: -scale, t: scale }), [0], alpha * 0.35)
+            skin.sprites.stageLeftBorder.draw(
+                new Rect({ l: minX - borderW, r: minX, b: -scale, t: scale }),
+                [0, 8],
+                alpha,
+            )
+            skin.sprites.stageRightBorder.draw(
+                new Rect({ l: maxX, r: maxX + borderW, b: -scale, t: scale }),
+                [0, 8],
+                alpha,
+            )
+            skin.sprites.judgmentLine.draw(
+                new Rect({ l: minX, r: maxX, b: cy - 0.012 * scale, t: cy + 0.012 * scale }),
+                [0, 9],
+                alpha * 0.55,
+            )
 
-        // 4 FNF receptors
+            // 4 FNF receptors
+        }
+
         for (let lane = 0; lane < 4; lane++) {
             const vl = options.mirror ? 3 - lane : lane
             const cx = (groupCenter + (vl - 1.5) * this.w) * scale
@@ -88,7 +94,7 @@ export class Stage extends Archetype {
             const since = time.now - flashTime
             const active = since >= 0 && since < 0.12
 
-            if (lane % 2 === 1) {
+            if (options.laneBackground && lane % 2 === 1) {
                 skin.sprites.laneAlt.draw(
                     new Rect({ l: cx - half * scale, r: cx + half * scale, b: -scale, t: scale }),
                     [0, 1],
@@ -96,7 +102,7 @@ export class Stage extends Archetype {
                 )
             }
 
-            if (active) {
+            if (active && options.laneBackground) {
                 skin.sprites.lane.draw(
                     new Rect({ l: cx - half * scale, r: cx + half * scale, b: -scale, t: scale }),
                     [0, 5],
@@ -109,7 +115,7 @@ export class Stage extends Archetype {
 
             const c = vl === 2 ? 1 : vl === 1 ? -1 : 0
             const s = vl === 0 ? 1 : vl === 3 ? -1 : 0
-            const spriteId = active ? arrowSpriteId(lane) : skin.sprites.arrowNeutral.id
+            const spriteId = active ? arrowSpriteId(vl) : skin.sprites.arrowNeutral.id
             skin.sprites.draw(
                 spriteId,
                 rotatedQuad(cx, cy, slotR, c, s),

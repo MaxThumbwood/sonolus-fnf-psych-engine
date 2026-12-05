@@ -2,6 +2,20 @@ import { SkinSpriteName } from '@sonolus/core'
 
 export const skin = defineSkin({
     sprites: {
+        fnfStage: 'FNF_STAGE',
+        fnfGfA: 'FNF_GF_A',
+        fnfGfB: 'FNF_GF_B',
+        fnfBfIdle: 'FNF_BF_IDLE',
+        fnfBfLeft: 'FNF_BF_LEFT',
+        fnfBfDown: 'FNF_BF_DOWN',
+        fnfBfUp: 'FNF_BF_UP',
+        fnfBfRight: 'FNF_BF_RIGHT',
+        fnfDadIdle: 'FNF_DAD_IDLE',
+        fnfDadLeft: 'FNF_DAD_LEFT',
+        fnfDadDown: 'FNF_DAD_DOWN',
+        fnfDadUp: 'FNF_DAD_UP',
+        fnfDadRight: 'FNF_DAD_RIGHT',
+
         lane: SkinSpriteName.Lane,
         laneAlt: SkinSpriteName.LaneAlternative,
         judgmentLine: SkinSpriteName.JudgmentLine,

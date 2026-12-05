@@ -53,7 +53,8 @@ npm test
 # 4. Build all 4 Sonolus engine binaries into dist/
 npm run build
 
-# 5. Bundle into an importable Sonolus Collection Package (.scp)
+# 5. Generate the Sonolus server and bundle an importable collection (.scp)
+npm run build-server
 npm run pack
 # -> dist/sonolus-fnf-psych-engine.scp
 ```
@@ -78,3 +79,27 @@ Connect your Sonolus app to the dev server URL printed in the terminal (enable *
 - `tutorial/` — 3-lesson interactive tutorial engine
 - `converter/` — Psych Engine `.json` -> Sonolus `LevelData` converter CLI, sample chart, and unit tests
 - `scripts/pack-scp.ts` — Builds `dist/sonolus-fnf-psych-engine.scp`
+
+## Optional downloadable character stage
+
+Play and Watch can render a stage, Girlfriend, Boyfriend and an opponent **when the selected skin contains the optional `FNF_*` sprites**. The stage reacts to the beat and the singers use directional poses on notes. This is a lightweight approximation, not full original animation, camera scripting or mod compatibility. Existing skins without those sprites continue to work; they show their normal Sonolus background instead.
+
+To assemble a skin from images you are authorized to use, prepare these PNGs in a local folder (full, untrimmed character frames with consistent placement work best):
+
+- `stage.png` — a composed 16:9 stage background
+- `gf-a.png`, `gf-b.png` — alternating Girlfriend poses
+- `bf-idle.png`, `bf-left.png`, `bf-down.png`, `bf-up.png`, `bf-right.png`
+- `dad-idle.png`, `dad-left.png`, `dad-down.png`, `dad-up.png`, `dad-right.png`
+
+Install Python Pillow, then:
+
+```bash
+python3 scripts/build-stage-skin.py --images /path/to/your/frames --output /path/to/private-skin
+npm run build
+FNF_STAGE_SKIN_DIR=/path/to/private-skin npm run build-server
+npm run pack
+```
+
+The resulting Sonolus server and `.scp` contain the stage skin; Sonolus downloads the skin with the level. The build writes generated files under `docs/` and `dist/`. **Do not commit, publish, or share the generated server/package unless you have the necessary rights for every included image.** The current public build does not include new FNF character/stage artwork. The [Funkin' Crew asset license](https://github.com/FunkinCrew/funkin.assets/blob/main/LICENSE.md) restricts public distribution of current assets. The existing built-in Blammed assets have their own provenance and must be evaluated separately.
+
+For an FNF-style playfield, lanes now default to transparent with receptors instead of full-height panels. Enable **Lane Background** in engine options if you prefer the earlier panels. **Character Stage** toggles the optional scene. Mirror adjusts the displayed arrow directions and sustain colors to match the mirrored lanes. Camera beat zoom now affects the scene rather than moving the touch targets.

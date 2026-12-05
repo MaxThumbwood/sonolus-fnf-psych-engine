@@ -56,6 +56,20 @@ export const optionsDefinition = {
         type: 'toggle',
         def: 1,
     },
+    showScene: {
+        name: 'Character Stage',
+        standard: false,
+        advanced: false,
+        type: 'toggle',
+        def: 1,
+    },
+    laneBackground: {
+        name: 'Lane Background',
+        standard: false,
+        advanced: false,
+        type: 'toggle',
+        def: 0,
+    },
     showHealthBar: {
         name: 'Psych Health Bar',
         standard: false,
