@@ -245,16 +245,20 @@ export const convertPsychChartToLevelData = (
                         { name: EngineArchetypeDataName.Beat, value: beat },
                         { name: FnfDataName.Lane, value: lane },
                         { name: FnfDataName.EndBeat, value: Math.max(beat, endBeat) },
+                        { name: FnfDataName.Alternate, value: (typeof noteType === 'string' && noteType.trim().toLowerCase() === 'alt animation') || section.altAnim ? 1 : 0 },
                     ],
                 })
             }
         }
     }
 
+    // Collect speed events separately so a new tween can interrupt an earlier one.
+    const scrollEvents: Array<{ timeMs: number; target: number; durationMs: number }> = []
+
     // Convert Psych Engine events
     for (const [timeMs, events] of song.events ?? []) {
         const beat = roundBeat(msToBeat(timeMs, timeline))
-        for (const [eventName, v1] of events) {
+        for (const [eventName, v1, v2] of events) {
             const lower = eventName.trim().toLowerCase()
             if (lower === 'add camera zoom' && includeCameraEvents) {
                 const parsed = Number.parseFloat(v1)
@@ -269,15 +273,50 @@ export const convertPsychChartToLevelData = (
             } else if (lower === 'change scroll speed') {
                 const mult = Number.parseFloat(v1)
                 if (Number.isFinite(mult) && mult > 0) {
-                    const nextScale = Math.round(baseTimeScale * mult * 1000) / 1000
-                    entities.push({
-                        archetype: EngineArchetypeName.TimeScaleChange,
-                        data: [
-                            { name: EngineArchetypeDataName.Beat, value: beat },
-                            { name: EngineArchetypeDataName.TimeScale, value: nextScale },
-                        ],
+                    const duration = Number.parseFloat(v2)
+                    scrollEvents.push({
+                        timeMs,
+                        target: baseTimeScale * mult,
+                        durationMs: Number.isFinite(duration) && duration > 0 ? duration * 1000 : 0,
                     })
                 }
+            }
+        }
+    }
+
+    // Sonolus time scales are step changes. Sample Psych's linear speed tween at
+    // 50 ms intervals, stopping at the next speed event to avoid stale samples.
+    scrollEvents.sort((a, b) => a.timeMs - b.timeMs)
+    let currentScale = baseTimeScale
+    let tweenStart = 0, tweenEnd = 0, tweenFrom = currentScale, tweenTarget = currentScale
+    for (let i = 0; i < scrollEvents.length; i++) {
+        const e = scrollEvents[i]
+        if (e.timeMs < tweenEnd && tweenEnd > tweenStart) {
+            currentScale = tweenFrom + (tweenTarget - tweenFrom) *
+                Math.max(0, Math.min(1, (e.timeMs - tweenStart) / (tweenEnd - tweenStart)))
+        } else {
+            currentScale = tweenTarget
+        }
+        tweenStart = e.timeMs
+        tweenEnd = e.timeMs + e.durationMs
+        tweenFrom = currentScale
+        tweenTarget = e.target
+        const nextTime = scrollEvents[i + 1]?.timeMs ?? Infinity
+        const samples = e.durationMs > 0 ? Math.min(200, Math.ceil(e.durationMs / 50)) : 0
+        if (samples === 0) {
+            entities.push({ archetype: EngineArchetypeName.TimeScaleChange, data: [
+                { name: EngineArchetypeDataName.Beat, value: roundBeat(msToBeat(e.timeMs, timeline)) },
+                { name: EngineArchetypeDataName.TimeScale, value: Math.round(e.target * 10000) / 10000 },
+            ] })
+        } else {
+            for (let j = 1; j <= samples; j++) {
+                const at = e.timeMs + e.durationMs * j / samples
+                if (at >= nextTime) break
+                const value = tweenFrom + (e.target - tweenFrom) * j / samples
+                entities.push({ archetype: EngineArchetypeName.TimeScaleChange, data: [
+                    { name: EngineArchetypeDataName.Beat, value: roundBeat(msToBeat(at, timeline)) },
+                    { name: EngineArchetypeDataName.TimeScale, value: Math.round(value * 10000) / 10000 },
+                ] })
             }
         }
     }

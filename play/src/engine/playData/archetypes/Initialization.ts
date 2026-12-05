@@ -13,10 +13,25 @@ export class Initialization extends Archetype {
         stageState.bopScale = 1
         stageState.extraZoom = 0
         stageState.lastBeat = -1
+        stageState.akActive = false
+        stageState.akCenterFactor = 1
+        stageState.akOppAlpha = 1
+        stageState.akHudAlpha = 1
+        stageState.akHealthAlpha = 1
+        stageState.akHudAngle = 0
+        stageState.akHudY = 0
+        stageState.akZoom = 0.8
+        stageState.akReedStart = -100
+        stageState.akLyricIndex = -1
+        stageState.akFlashStart = -100
+        stageState.akBlackFlashStart = -100
+        stageState.akFocusFrom = -0.08
+        stageState.akFocusTo = -0.08
 
         for (let i = 0; i < 4; i++) {
             stageState.playerFlash.set(i, -10)
             stageState.opponentFlash.set(i, -10)
+            stageState.opponentAlternate.set(i, false)
             stageState.playerHeld.set(i, false)
             stageState.laneConsumedFrame.set(i, -1)
         }

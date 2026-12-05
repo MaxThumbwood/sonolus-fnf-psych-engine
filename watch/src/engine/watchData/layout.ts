@@ -1,3 +1,4 @@
+import { akageHudAlpha, akageHudQuad, akagePlayerCenter } from './akage.js'
 import { baseNoteDuration } from '../../../../shared/src/engine/data/windows.js'
 import { options } from '../configuration/options.js'
 import { watchState } from './sharedState.js'
@@ -20,7 +21,7 @@ export const playerLaneX = (lane: number) => {
         return (l - 1.5) * w
     }
     const groupCenter = Math.min(screen.w * 0.26, 0.82)
-    return groupCenter + (l - 1.5) * w
+    return akagePlayerCenter(groupCenter) + (l - 1.5) * w
 }
 
 export const opponentLaneX = (lane: number) => {
@@ -52,7 +53,7 @@ export const noteRadius = () => laneWidth() * 0.44 * options.noteSize * bopScale
 export const rotatedQuad = (cx: number, cy: number, r: number, c: number, s: number) => {
     const dx = r * c
     const dy = r * s
-    return new Quad({
+    return akageHudQuad(new Quad({
         x1: cx - dx + dy,
         y1: cy - dy - dx,
         x2: cx - dx - dy,
@@ -61,7 +62,7 @@ export const rotatedQuad = (cx: number, cy: number, r: number, c: number, s: num
         y3: cy + dy + dx,
         x4: cx + dx + dy,
         y4: cy + dy - dx,
-    })
+    }))
 }
 
 export const drawArrowAt = (
@@ -78,7 +79,7 @@ export const drawArrowAt = (
     const scale = bopScale()
     const cx = x * scale
     const cy = y * scale
-    skin.sprites.draw(hId, Rect.one.scale(radius, radius).translate(cx, cy), [z], alpha)
+    skin.sprites.draw(hId, akageHudQuad(Rect.one.scale(radius, radius).translate(cx, cy).toQuad()), [z], alpha * akageHudAlpha())
 }
 
 export const drawHurtAt = (
@@ -96,8 +97,8 @@ export const drawHurtAt = (
     const cx = x * scale
     const cy = y * scale
 
-    skin.sprites.headHurt.draw(Rect.one.scale(r, r).translate(cx, cy), [z], alpha)
-    skin.sprites.hurtMarker.draw(rotatedQuad(cx, cy, r * 0.92, c, s), [z, 1], alpha)
+    skin.sprites.headHurt.draw(akageHudQuad(Rect.one.scale(r, r).translate(cx, cy).toQuad()), [z], alpha * akageHudAlpha())
+    skin.sprites.hurtMarker.draw(rotatedQuad(cx, cy, r * 0.92, c, s), [z, 1], alpha * akageHudAlpha())
 }
 
 export const drawSustainAt = (
@@ -121,18 +122,18 @@ export const drawSustainAt = (
     if (top - bottom > 0.005) {
         skin.sprites.draw(
             cId,
-            new Rect({ l: cx - halfW, r: cx + halfW, b: bottom, t: top }),
+            akageHudQuad(new Rect({ l: cx - halfW, r: cx + halfW, b: bottom, t: top }).toQuad()),
             [z],
-            alpha * 0.82,
+            alpha * 0.82 * akageHudAlpha(),
         )
     }
 
     const capH = halfW * 1.15
     skin.sprites.draw(
         tId,
-        new Rect({ l: cx - halfW, r: cx + halfW, b: y2 - capH, t: y2 + capH }),
+        akageHudQuad(new Rect({ l: cx - halfW, r: cx + halfW, b: y2 - capH, t: y2 + capH }).toQuad()),
         [z, 1],
-        alpha * 0.9,
+        alpha * 0.9 * akageHudAlpha(),
     )
 }
 

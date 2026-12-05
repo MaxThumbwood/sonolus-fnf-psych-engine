@@ -1,3 +1,4 @@
+import { akageOpponentAlpha } from '../akage.js'
 import { EngineArchetypeDataName } from '@sonolus/core'
 import { FnfDataName } from '../../../../../shared/src/engine/data/archetypeNames.js'
 import { options } from '../../configuration/options.js'
@@ -19,6 +20,7 @@ export class OpponentNote extends Archetype {
         beat: { name: EngineArchetypeDataName.Beat, type: Number },
         lane: { name: FnfDataName.Lane, type: Number },
         endBeat: { name: FnfDataName.EndBeat, type: Number },
+        alternate: { name: FnfDataName.Alternate, type: Number },
     })
 
     targetTime = this.entityMemory(Number)
@@ -45,6 +47,7 @@ export class OpponentNote extends Archetype {
     updateSequential() {
         if (time.now >= this.targetTime) {
             watchState.opponentFlash.set(this.import.lane, time.now)
+            watchState.opponentAlternate.set(this.import.lane, this.import.alternate !== 0)
         }
     }
 
@@ -60,19 +63,19 @@ export class OpponentNote extends Archetype {
                     ? receptorY()
                     : noteY(this.targetScaledTime - nowScaled)
             const yTail = noteY(this.endScaledTime - nowScaled)
-            drawSustain(this.import.lane, x, yHead, yTail, 7, 0.78)
+            drawSustain(this.import.lane, x, yHead, yTail, 7, 0.78 * akageOpponentAlpha())
         }
 
         if (time.now < this.targetTime) {
             const y = noteY(this.targetScaledTime - nowScaled)
             if (y >= -1.25 && y <= 1.25) {
-                drawFnfArrow(this.import.lane, x, y, noteRadius(), 9, 0.9)
+                drawFnfArrow(this.import.lane, x, y, noteRadius(), 9, 0.9 * akageOpponentAlpha())
             }
         }
     }
 
     terminate() {
-        if (time.skip || !options.showOpponent || options.middlescroll) return
+        if (time.skip || !options.showOpponent || options.middlescroll || akageOpponentAlpha() < 0.01) return
         const x = opponentLaneX(this.import.lane) * bopScale()
         const y = receptorY() * bopScale()
         const r = noteRadius() * 1.2

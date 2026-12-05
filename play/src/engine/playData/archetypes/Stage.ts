@@ -1,3 +1,4 @@
+import { akagePlayerCenter, akageOpponentAlpha, akageHudAlpha, akageHudQuad, akageHealthAlpha, updateAkageHud } from '../akage.js'
 import { options } from '../../configuration/options.js'
 import { effect } from '../effect.js'
 import { bopScale, isDownscroll, laneWidth, receptorY, rotatedQuad } from '../layout.js'
@@ -39,7 +40,7 @@ export class Stage extends Archetype {
             const clamped = Math.clamp(raw, 0, 3)
             return options.mirror ? 3 - clamped : clamped
         }
-        const leftEdge = this.playerCenter - 2 * this.w
+        const leftEdge = akagePlayerCenter(this.playerCenter) - 2 * this.w
         const raw = Math.floor((touchX - leftEdge) / this.w)
         if (raw < 0 || raw > 3) return -1
         return options.mirror ? 3 - raw : raw
@@ -63,6 +64,7 @@ export class Stage extends Archetype {
     }
 
     updateSequential() {
+        updateAkageHud()
         const nextBeat = stageState.lastBeat + 1
         if (time.now >= bpmChanges.at(nextBeat).time) {
             stageState.lastBeat = nextBeat
@@ -88,7 +90,7 @@ export class Stage extends Archetype {
 
     updateParallel() {
         const scale = bopScale()
-        const alpha = options.stageAlpha
+        const alpha = options.stageAlpha * akageHudAlpha()
 
         if (options.showScene) drawCharacterStage(stageState.bopScale, stageState.lastBeat)
 
@@ -119,9 +121,9 @@ export class Stage extends Archetype {
         }
 
         if (options.showOpponent && !options.middlescroll) {
-            this.drawGroup(this.oppCenter, false, scale, alpha * 0.85)
+            this.drawGroup(this.oppCenter, false, scale, alpha * 0.85 * akageOpponentAlpha())
         }
-        this.drawGroup(this.playerCenter, true, scale, alpha)
+        this.drawGroup(akagePlayerCenter(this.playerCenter), true, scale, alpha)
 
         if (options.showHealthBar) {
             this.drawHealthBar(scale)
@@ -182,7 +184,7 @@ export class Stage extends Archetype {
             }
 
             const slotR = active ? rr * 1.12 : rr
-            skin.sprites.noteSlot.draw(Rect.one.scale(slotR, slotR).translate(cx, cy), [1], alpha)
+            skin.sprites.noteSlot.draw(akageHudQuad(Rect.one.scale(slotR, slotR).translate(cx, cy).toQuad()), [1], alpha)
 
             const c = vl === 2 ? 1 : vl === 1 ? -1 : 0
             const s = vl === 0 ? 1 : vl === 3 ? -1 : 0
@@ -191,7 +193,7 @@ export class Stage extends Archetype {
                 spriteId,
                 rotatedQuad(cx, cy, slotR, c, s),
                 [1, 2],
-                active ? 1 : alpha * 0.9,
+                active ? akageHudAlpha() * (isPlayer ? 1 : akageOpponentAlpha()) : alpha * 0.9,
             )
         }
     }
@@ -201,37 +203,38 @@ export class Stage extends Archetype {
         const halfW = this.healthHalfW
         const halfH = 0.028
         const pad = 0.01
+        const healthAlpha = akageHealthAlpha()
 
         skin.sprites.stageMiddle.draw(
-            new Rect({
+            akageHudQuad(new Rect({
                 l: -halfW - pad,
                 r: halfW + pad,
                 b: barY - halfH - pad,
                 t: barY + halfH + pad,
-            }),
+            }).toQuad()),
             [20],
-            0.85,
+            0.85 * healthAlpha,
         )
 
         const ratio = Math.clamp(stageState.health / 1000, 0, 1)
         const splitX = Math.lerp(halfW, -halfW, ratio)
 
         skin.sprites.gridRed.draw(
-            new Rect({ l: -halfW, r: splitX, b: barY - halfH, t: barY + halfH }),
+            akageHudQuad(new Rect({ l: -halfW, r: splitX, b: barY - halfH, t: barY + halfH }).toQuad()),
             [21],
-            0.95,
+            0.95 * healthAlpha,
         )
         skin.sprites.gridGreen.draw(
-            new Rect({ l: splitX, r: halfW, b: barY - halfH, t: barY + halfH }),
+            akageHudQuad(new Rect({ l: splitX, r: halfW, b: barY - halfH, t: barY + halfH }).toQuad()),
             [21],
-            0.95,
+            0.95 * healthAlpha,
         )
 
         const markerSize = 0.055 * scale
         skin.sprites.noteSlot.draw(
-            Rect.one.scale(markerSize, markerSize).translate(splitX, barY),
+            akageHudQuad(Rect.one.scale(markerSize, markerSize).translate(splitX, barY).toQuad()),
             [22],
-            1,
+            healthAlpha,
         )
     }
 }

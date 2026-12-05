@@ -11,10 +11,25 @@ export class Initialization extends Archetype {
         watchState.bopScale = 1
         watchState.extraZoom = 0
         watchState.lastBeat = -1
+        watchState.akActive = false
+        watchState.akCenterFactor = 1
+        watchState.akOppAlpha = 1
+        watchState.akHudAlpha = 1
+        watchState.akHealthAlpha = 1
+        watchState.akHudAngle = 0
+        watchState.akHudY = 0
+        watchState.akZoom = 0.8
+        watchState.akReedStart = -100
+        watchState.akLyricIndex = -1
+        watchState.akFlashStart = -100
+        watchState.akBlackFlashStart = -100
+        watchState.akFocusFrom = -0.08
+        watchState.akFocusTo = -0.08
 
         for (let i = 0; i < 4; i++) {
             watchState.playerFlash.set(i, -10)
             watchState.opponentFlash.set(i, -10)
+            watchState.opponentAlternate.set(i, false)
         }
 
         life.initial = 500

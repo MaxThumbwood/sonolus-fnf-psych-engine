@@ -1,3 +1,4 @@
+import { akagePlayerCenter, akageOpponentAlpha, akageHudAlpha, akageHudQuad, akageHealthAlpha, updateAkageHud } from '../akage.js'
 import { options } from '../../configuration/options.js'
 import { bopScale, laneWidth, receptorY, rotatedQuad } from '../layout.js'
 import { watchState } from '../sharedState.js'
@@ -28,6 +29,7 @@ export class Stage extends Archetype {
     }
 
     updateSequential() {
+        updateAkageHud()
         if (time.skip) {
             watchState.lastBeat = -1
             watchState.extraZoom = 0
@@ -45,14 +47,14 @@ export class Stage extends Archetype {
 
     updateParallel() {
         const scale = bopScale()
-        const alpha = options.stageAlpha
+        const alpha = options.stageAlpha * akageHudAlpha()
 
         if (options.showScene) drawCharacterStage(watchState.bopScale, watchState.lastBeat)
 
         if (options.showOpponent && !options.middlescroll) {
-            this.drawGroup(this.oppCenter, false, scale, alpha * 0.85)
+            this.drawGroup(this.oppCenter, false, scale, alpha * 0.85 * akageOpponentAlpha())
         }
-        this.drawGroup(this.playerCenter, true, scale, alpha)
+        this.drawGroup(akagePlayerCenter(this.playerCenter), true, scale, alpha)
     }
 
     drawGroup(groupCenter: number, isPlayer: boolean, scale: number, alpha: number) {
@@ -111,7 +113,7 @@ export class Stage extends Archetype {
             }
 
             const slotR = active ? rr * 1.12 : rr
-            skin.sprites.noteSlot.draw(Rect.one.scale(slotR, slotR).translate(cx, cy), [1], alpha)
+            skin.sprites.noteSlot.draw(akageHudQuad(Rect.one.scale(slotR, slotR).translate(cx, cy).toQuad()), [1], alpha)
 
             const c = vl === 2 ? 1 : vl === 1 ? -1 : 0
             const s = vl === 0 ? 1 : vl === 3 ? -1 : 0
@@ -120,7 +122,7 @@ export class Stage extends Archetype {
                 spriteId,
                 rotatedQuad(cx, cy, slotR, c, s),
                 [1, 2],
-                active ? 1 : alpha * 0.9,
+                active ? akageHudAlpha() * (isPlayer ? 1 : akageOpponentAlpha()) : alpha * 0.9,
             )
         }
     }

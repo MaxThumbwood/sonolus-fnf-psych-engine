@@ -1,7 +1,9 @@
 import { SkinSpriteName } from '@sonolus/core'
+import { akageSprites } from '../../../../shared/src/engine/data/akageSprites.js'
 
 export const skin = defineSkin({
     sprites: {
+        ...akageSprites,
         fnfStage: 'FNF_STAGE',
         fnfGfA: 'FNF_GF_A',
         fnfGfB: 'FNF_GF_B',

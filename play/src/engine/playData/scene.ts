@@ -1,3 +1,4 @@
+import { isAkage } from './akage.js'
 import { options } from '../configuration/options.js'
 import { stageState } from './sharedState.js'
 import { skin } from './skin.js'
@@ -5,6 +6,7 @@ import { skin } from './skin.js'
 // Optional named skin sprites. When absent, Sonolus keeps its chosen background.
 // The stage bops independently of the strumline, so touch positions stay stable.
 export const drawCharacterStage = (bop: number, beat: number) => {
+    if (isAkage()) return
     const zoom = options.cameraBop ? bop : 1
     const half = screen.w * 0.5
     if (skin.sprites.fnfStage.exists) {

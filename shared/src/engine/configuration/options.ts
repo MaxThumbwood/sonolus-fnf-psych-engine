@@ -70,6 +70,13 @@ export const optionsDefinition = {
         type: 'toggle',
         def: 0,
     },
+    flashingEffects: {
+        name: 'Flashing Effects',
+        standard: false,
+        advanced: false,
+        type: 'toggle',
+        def: 1,
+    },
     showHealthBar: {
         name: 'Psych Health Bar',
         standard: false,

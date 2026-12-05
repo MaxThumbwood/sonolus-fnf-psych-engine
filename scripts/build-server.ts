@@ -194,6 +194,39 @@ const demoLevelItem = {
     data: demoLevelDataSrl,
 }
 
+// The bundled test level is a work in progress, not a complete Psych script port.
+const akageDir = process.env.AKAGE_DRAFT_DIR ?? join(root, 'assets', 'akage')
+let akageSkinItem: typeof fnfSkinItem | undefined
+let akageLevelItem: typeof demoLevelItem | undefined
+if (akageDir) {
+    const file = (part: string) => addRepoFile(readFileSync(join(akageDir, part)))
+    const cover = file('level/cover.png')
+    akageSkinItem = {
+        ...fnfSkinItem,
+        name: 'fnf-akage-preview',
+        title: { en: 'AKAGE Preview Skin' },
+        subtitle: { en: 'Directional poses and stage' },
+        author: { en: 'iHasa, netuki and AKAGE team' },
+        description: { en: 'Preview stage and character poses based on AKAGE(FANMOD). This does not reproduce all source animations or effects.' },
+        thumbnail: cover,
+        data: file('skin/fnf-stage-data.gz'),
+        texture: file('skin/fnf-stage-texture.png'),
+    }
+    akageLevelItem = {
+        ...demoLevelItem,
+        name: 'fnf-akage-preview',
+        title: { en: 'AKAGE (Preview)' },
+        artists: { en: 'SmilyBruh' },
+        author: { en: 'iHasa, netuki, skitty, Oren' },
+        tags: [{ title: { en: 'Preview' } }, { title: { en: '195 BPM' } }],
+        description: { en: 'Work in progress: original chart and music, animated character swaps, timed lyrics, stage sprites, flashes, camera cues, note-centering and HUD fades. Rendering and scripted behavior are approximations and require Sonolus app testing.' },
+        useSkin: { useDefault: false, item: akageSkinItem.name } as any,
+        cover,
+        bgm: file('level/akage.mp3'),
+        data: file('level/akage.LevelData'),
+    }
+}
+
 const db = {
     info: {
         title: { en: 'FNF / Psych Engine Server' },
@@ -217,8 +250,8 @@ const db = {
         },
     ],
     playlists: [],
-    levels: [blammedLevelItem, demoLevelItem],
-    skins: [fnfSkinItem, ...freeDb.skins],
+    levels: [blammedLevelItem, demoLevelItem, ...(akageLevelItem ? [akageLevelItem] : [])],
+    skins: [fnfSkinItem, ...(akageSkinItem ? [akageSkinItem] : []), ...freeDb.skins],
     backgrounds: freeDb.backgrounds,
     effects: [fnfEffectItem, ...freeDb.effects],
     particles: freeDb.particles,
@@ -318,7 +351,7 @@ const html = `<!doctype html>
     </div>
     <h1>FNF / Psych Engine for Sonolus</h1>
     <p class="sub">
-      Play <strong>Blammed (Hard)</strong> and <strong>Funky Beat Demo</strong> directly in Sonolus with original FNF arrows, Psych SFX, and 4-Lane Full Screen touch controls.
+      Play <strong>Blammed (Hard)</strong>, <strong>Funky Beat Demo</strong>, and <strong>AKAGE (Preview)</strong> directly in Sonolus with original FNF arrows, Psych SFX, and 4-Lane Full Screen touch controls.
     </p>
     <div>
       <a class="btn" href="${deepLink}">Open Directly in Sonolus App</a>
@@ -329,6 +362,7 @@ const html = `<!doctype html>
     <p style="margin: 0 0 6px; font-weight: 600;">What's Included:</p>
     <ul>
       <li><strong>Blammed (Hard)</strong> — Week 3 Pico vs BF, 165 BPM, full song audio</li>
+      <li><strong>AKAGE (Preview)</strong> — work-in-progress test level; effects are approximate</li>
       <li><strong>Original FNF Classic Arrows &amp; Psych SFX</strong> (hitsound + missnote buzz)</li>
       <li><strong>4-Lane Full Screen Touch Control</strong> option (or switch to On Strumline)</li>
       <li>Upscroll/Downscroll, Middlescroll, Ghost Tapping, Hurt Notes &amp; Camera Beat Bop</li>
