@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { hash } from '@sonolus/core'
 
@@ -8,8 +8,10 @@ const distDir = join(root, 'dist')
 const packDir = join(root, 'pack')
 const docsDir = join(root, 'docs')
 
-const SERVER_ADDRESS =
+const SERVER_ADDRESS = (
     process.env.SONOLUS_SERVER_ADDRESS ?? 'https://maxthumbwood.github.io/sonolus-fnf-psych-engine'
+).replace(/\/+$/, '')
+const SERVER_SOURCE = `${SERVER_ADDRESS}/`
 
 const requiredArtifacts = [
     'EngineConfiguration',
@@ -142,9 +144,31 @@ writeFileSync(join(packDir, 'db.json'), JSON.stringify(db, null, 2), 'utf8')
 rmSync(docsDir, { recursive: true, force: true })
 execFileSync(
     'npx',
-    ['sonolus-generate-static', '-i', packDir, '-o', docsDir, '-a', SERVER_ADDRESS],
+    ['sonolus-generate-static', '-i', packDir, '-o', docsDir, '-a', SERVER_SOURCE],
     { cwd: root, stdio: 'inherit' },
 )
+
+// 2b. Make all /sonolus/repository/ SRL URLs full absolute HTTPS URLs so every Sonolus client version resolves them unambiguously
+const rewriteUrls = (dir: string) => {
+    const entries = readdirSync(dir, { withFileTypes: true })
+    for (const entry of entries) {
+        const full = join(dir, entry.name)
+        if (entry.isDirectory()) {
+            if (entry.name === 'repository') continue
+            rewriteUrls(full)
+        } else {
+            const text = readFileSync(full, 'utf8')
+            if (text.includes('"/sonolus/repository/')) {
+                writeFileSync(
+                    full,
+                    text.replaceAll('"/sonolus/repository/', `"${SERVER_ADDRESS}/sonolus/repository/`),
+                    'utf8',
+                )
+            }
+        }
+    }
+}
+rewriteUrls(join(docsDir, 'sonolus'))
 
 // 3. Add .nojekyll so GitHub Pages serves extensionless Sonolus endpoints cleanly
 writeFileSync(join(docsDir, '.nojekyll'), '', 'utf8')
