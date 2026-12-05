@@ -1,0 +1,25 @@
+{
+  "name": "sonolus-fnf-psych-engine",
+  "version": "1.0.0",
+  "description": "Custom Friday Night Funkin' / Psych Engine for Sonolus (Play, Watch, Preview, Tutorial + Psych JSON chart converter)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev-play": "sonolus-cli --dev ./play",
+    "dev-watch": "sonolus-cli --dev ./watch",
+    "dev-preview": "sonolus-cli --dev ./preview",
+    "dev-tutorial": "sonolus-cli --dev ./tutorial",
+    "check-type": "tsc -p ./shared && tsc -p ./play && tsc -p ./watch && tsc -p ./preview && tsc -p ./tutorial && tsc -p ./converter",
+    "build": "sonolus-cli --build ./play && sonolus-cli --build ./watch && sonolus-cli --build ./preview && sonolus-cli --build ./tutorial",
+    "convert": "tsx ./converter/src/cli.ts",
+    "pack": "tsx ./scripts/pack-scp.ts",
+    "test": "tsx --test ./converter/test/*.test.ts"
+  },
+  "devDependencies": {
+    "@sonolus/core": "~7.16.0",
+    "@sonolus/sonolus.js": "~9.7.3",
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "~7.0.2"
+  }
+}
