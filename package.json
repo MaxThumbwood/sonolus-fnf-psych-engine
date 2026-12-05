@@ -13,10 +13,13 @@
     "build": "sonolus-cli --build ./play && sonolus-cli --build ./watch && sonolus-cli --build ./preview && sonolus-cli --build ./tutorial",
     "convert": "tsx ./converter/src/cli.ts",
     "pack": "tsx ./scripts/pack-scp.ts",
+    "build-server": "tsx ./scripts/build-server.ts",
+    "serve": "tsx ./server/index.ts",
     "test": "tsx --test ./converter/test/*.test.ts"
   },
   "devDependencies": {
     "@sonolus/core": "~7.16.0",
+    "@sonolus/generate-static": "^5.5.3",
     "@sonolus/sonolus.js": "~9.7.3",
     "@types/node": "^22.0.0",
     "tsx": "^4.19.0",

@@ -117,9 +117,10 @@ const watchDataSrl = addRepoFile(readFileSync(join(distDir, 'EngineWatchData')))
 const previewDataSrl = addRepoFile(readFileSync(join(distDir, 'EnginePreviewData')))
 const tutorialDataSrl = addRepoFile(readFileSync(join(distDir, 'EngineTutorialData')))
 const levelDataSrl = addRepoFile(readFileSync(join(distDir, 'LevelData')))
-const bgmSrl = addRepoFile(
-    readFileSync(join(root, 'node_modules', '@sonolus', 'sonolus.js', 'dist', 'res', 'silence.mp3')),
-)
+const bgmPath = existsSync(join(root, 'assets', 'funky-demo.mp3'))
+    ? join(root, 'assets', 'funky-demo.mp3')
+    : join(root, 'node_modules', '@sonolus', 'sonolus.js', 'dist', 'res', 'silence.mp3')
+const bgmSrl = addRepoFile(readFileSync(bgmPath))
 
 const engineItem = {
     name: 'fnf-psych-engine',
