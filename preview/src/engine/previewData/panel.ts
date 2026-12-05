@@ -61,12 +61,6 @@ export const drawPreviewArrow = (
     const r = panel.laneW * 0.45
 
     skin.sprites.draw(headSpriteId(lane), Rect.one.scale(r, r).translate(cx, cy), [z], alpha)
-    skin.sprites.draw(
-        arrowSpriteId(lane),
-        previewRotatedQuad(cx, cy, r * 0.78, visualLane(lane)),
-        [z, 1],
-        alpha,
-    )
 }
 
 export const drawPreviewHurt = (t: number, lane: number, z: number) => {

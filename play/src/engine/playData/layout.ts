@@ -49,6 +49,12 @@ export const bopScale = () => (options.cameraBop ? stageState.bopScale : 1)
 export const noteRadius = () => laneWidth() * 0.44 * options.noteSize * bopScale()
 
 export const isTouchInPlayerLane = (touchX: number, lane: number) => {
+    const vl = visualLane(lane)
+    if (options.inputLayout === 0) {
+        const colW = screen.w * 0.25
+        const left = -screen.w * 0.5 + vl * colW
+        return touchX >= left && touchX <= left + colW
+    }
     const x = playerLaneX(lane)
     const half = laneWidth() * 0.55
     return touchX >= x - half && touchX <= x + half
@@ -71,12 +77,12 @@ export const rotatedQuad = (cx: number, cy: number, r: number, c: number, s: num
 
 export const drawArrowAt = (
     hId: SkinSpriteId,
-    aId: SkinSpriteId,
+    _aId: SkinSpriteId,
     x: number,
     y: number,
     radius: number,
-    c: number,
-    s: number,
+    _c: number,
+    _s: number,
     z: number,
     alpha: number,
 ) => {
@@ -84,7 +90,6 @@ export const drawArrowAt = (
     const cx = x * scale
     const cy = y * scale
     skin.sprites.draw(hId, Rect.one.scale(radius, radius).translate(cx, cy), [z], alpha)
-    skin.sprites.draw(aId, rotatedQuad(cx, cy, radius * 0.78, c, s), [z, 1], alpha)
 }
 
 export const drawHurtAt = (

@@ -20,6 +20,14 @@ export const optionsDefinition = {
         def: 0,
         values: ['Upscroll (FNF Classic)', 'Downscroll (Psych)'],
     },
+    inputLayout: {
+        name: 'Touch Control Layout',
+        standard: false,
+        advanced: false,
+        type: 'select',
+        def: 0,
+        values: ['4-Lane Full Screen', 'On Strumline'],
+    },
     middlescroll: {
         name: 'Middlescroll',
         standard: false,

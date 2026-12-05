@@ -32,6 +32,12 @@ export class Stage extends Archetype {
     }
 
     touchLane(touchX: number) {
+        if (options.inputLayout === 0) {
+            const colW = screen.w * 0.25
+            const raw = Math.floor((touchX + screen.w * 0.5) / colW)
+            const clamped = Math.clamp(raw, 0, 3)
+            return options.mirror ? 3 - clamped : clamped
+        }
         const leftEdge = this.playerCenter - 2 * this.w
         const raw = Math.floor((touchX - leftEdge) / this.w)
         if (raw < 0 || raw > 3) return -1
@@ -82,6 +88,32 @@ export class Stage extends Archetype {
     updateParallel() {
         const scale = bopScale()
         const alpha = options.stageAlpha
+
+        // Draw subtle 4-column full-screen touch zone feedback when in 4-Lane Full Screen mode
+        if (options.inputLayout === 0) {
+            const colW = screen.w * 0.25
+            const halfScreen = screen.w * 0.5
+            for (let lane = 0; lane < 4; lane++) {
+                const vl = options.mirror ? 3 - lane : lane
+                const l = -halfScreen + vl * colW
+                const r = l + colW
+                if (vl > 0) {
+                    skin.sprites.stageLeftBorder.draw(
+                        new Rect({ l: l - 0.004, r: l + 0.004, b: -1, t: 1 }),
+                        [-2],
+                        alpha * 0.22,
+                    )
+                }
+                const held = stageState.playerHeld.get(lane)
+                if (held) {
+                    skin.sprites.laneAlt.draw(
+                        new Rect({ l, r, b: -1, t: 1 }),
+                        [-1],
+                        0.18,
+                    )
+                }
+            }
+        }
 
         if (options.showOpponent && !options.middlescroll) {
             this.drawGroup(this.oppCenter, false, scale, alpha * 0.85)
@@ -144,7 +176,7 @@ export class Stage extends Archetype {
                 )
             }
 
-            const slotR = active ? rr * 1.08 : rr
+            const slotR = active ? rr * 1.12 : rr
             skin.sprites.noteSlot.draw(Rect.one.scale(slotR, slotR).translate(cx, cy), [1], alpha)
 
             const c = vl === 2 ? 1 : vl === 1 ? -1 : 0
@@ -152,9 +184,9 @@ export class Stage extends Archetype {
             const spriteId = active ? arrowSpriteId(lane) : skin.sprites.arrowNeutral.id
             skin.sprites.draw(
                 spriteId,
-                rotatedQuad(cx, cy, slotR * 0.78, c, s),
+                rotatedQuad(cx, cy, slotR, c, s),
                 [1, 2],
-                active ? 0.95 : alpha * 0.75,
+                active ? 1 : alpha * 0.9,
             )
         }
     }

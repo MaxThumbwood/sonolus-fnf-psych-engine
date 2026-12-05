@@ -104,7 +104,7 @@ export class Stage extends Archetype {
                 )
             }
 
-            const slotR = active ? rr * 1.1 : rr
+            const slotR = active ? rr * 1.12 : rr
             skin.sprites.noteSlot.draw(Rect.one.scale(slotR, slotR).translate(cx, cy), [1], alpha)
 
             const c = vl === 2 ? 1 : vl === 1 ? -1 : 0
@@ -112,9 +112,9 @@ export class Stage extends Archetype {
             const spriteId = active ? arrowSpriteId(lane) : skin.sprites.arrowNeutral.id
             skin.sprites.draw(
                 spriteId,
-                rotatedQuad(cx, cy, slotR * 0.78, c, s),
+                rotatedQuad(cx, cy, slotR, c, s),
                 [1, 2],
-                active ? 0.95 : alpha * 0.75,
+                active ? 1 : alpha * 0.9,
             )
         }
     }
